@@ -7,12 +7,14 @@ from estado import Estado
 
 class HillClimbing:
 
-    def hill_climbing(self, problema: Problema) -> Estado:
-        estado = problema.estado_inicial
+    def hill_climbing(self, problema: Problema, estado_inicial: Optional[Estado] = None) -> Estado:
+        estado = estado_inicial or problema.estado_inicial
         valor_estado = float('-inf')
         while True:
             sucessores = problema.sucessores(estado)
-            novo_estado = max(sucessores, key=problema.avaliar)
+            novo_estado = max(sucessores, key=problema.avaliar, default=None)
+            if novo_estado is None:
+                break
             valor_novo_estado = problema.avaliar(novo_estado)
             if novo_estado is None or valor_novo_estado <= valor_estado:
                 break
@@ -23,7 +25,7 @@ class HillClimbing:
 
     def hill_climbing_stochastic(self, problema: Problema) -> Estado:
         estado = problema.estado_inicial
-        valor_estado = float('-inf')
+        valor_estado = problema.avaliar(estado)
         while True:
             sucessores = [
                 sucessor
@@ -61,7 +63,7 @@ class HillClimbing:
         melhor_estado = None
         valor_melhor_estado = float('-inf')
         for _ in range(max_reinicios):
-            estado = self.hill_climbing(problema)
+            estado = self.hill_climbing(problema, problema.estado_inicial_aleatorio())
             if problema.solucao(estado):
                 melhor_estado = estado
                 break

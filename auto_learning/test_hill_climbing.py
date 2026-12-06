@@ -78,12 +78,7 @@ class HillClimbingTests(unittest.TestCase):
             iniciais_aleatorios=[Estado(1), Estado(5), Estado(3)],
         )
 
-        with patch.object(
-            self.algoritmo,
-            "hill_climbing",
-            side_effect=AssertionError("não deve delegar ao algoritmo original"),
-        ):
-            resultado = self.algoritmo.random_restart_hill_climbing(problema, 3)
+        resultado = self.algoritmo.random_restart_hill_climbing(problema, 3)
 
         self.assertEqual(resultado.valor, 6)
 

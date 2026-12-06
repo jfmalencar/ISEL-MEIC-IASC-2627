@@ -4,6 +4,7 @@ import random
 from estado import Estado
 from hill_climbing import HillClimbing
 from problema import Problema
+from simulated_annealing import SimulatedAnnealing, escalonamento_exponencial
 
 
 class EstadoRainhas(Estado[tuple[int, ...]]):
@@ -77,9 +78,12 @@ def main() -> None:
     parser.add_argument("-r", "--reinicios", type=int, default=100)
     parser.add_argument(
         "--algoritmo",
-        choices=("original", "estocastico", "sucessor-unico", "reinicio-aleatorio"),
+        choices=("original", "estocastico", "sucessor-unico", "reinicio-aleatorio", "simulated-annealing"),
         default="reinicio-aleatorio",
     )
+    parser.add_argument("--tmax", type=int, default=5000)
+    parser.add_argument("--temperatura", type=float, default=1.0)
+    parser.add_argument("-k", type=float, default=0.999)
     args = parser.parse_args()
 
     problema = ProblemaRainhas(args.tamanho)
@@ -90,6 +94,9 @@ def main() -> None:
         resultado = algoritmo.hill_climbing_stochastic(problema)
     elif args.algoritmo == "sucessor-unico":
         resultado = algoritmo.hill_climbing_stochastic_single_successor(problema)
+    elif args.algoritmo == "simulated-annealing":
+        f_t = escalonamento_exponencial(args.temperatura, args.k)
+        resultado = SimulatedAnnealing().simulated_annealing(problema, f_t, args.tmax)
     else:
         resultado = algoritmo.random_restart_hill_climbing(problema, args.reinicios)
 

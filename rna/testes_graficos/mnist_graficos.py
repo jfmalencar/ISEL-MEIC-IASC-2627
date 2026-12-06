@@ -3,14 +3,14 @@
 Não altera a biblioteca nem mnist.py: reutiliza as funções de mnist.py e treina uma época de
 cada vez (rede.treinar com n_epocas=1), medindo a rede no fim de cada época.
 
-Executar a partir da pasta Pratica:
+Executar dentro da pasta TP/rna/testes_graficos:
 
     # treinar, gravar dados e gerar gráficos
-    python -m TP.rna.mnist_graficos --train-size 1000 --test-size 500 --epochs 10 --hidden-size 32
+    python mnist_graficos.py --train-size 1000 --test-size 500 --epochs 10 --hidden-size 32
 
     # voltar a gerar os gráficos de execuções já feitas e compará-las (sem treinar)
-    python -m TP.rna.mnist_graficos --graficos-de TP/rna/resultados/mnist_h16_a0.1_b0.5_s42 \
-        TP/rna/resultados/mnist_h32_a0.1_b0.5_s42
+    python mnist_graficos.py --graficos-de resultados/mnist_h16_a0.1_b0.5_s42 \
+        resultados/mnist_h32_a0.1_b0.5_s42
 
 Ficheiros gravados na pasta de saída:
     configuracao.json   parâmetros da execução
@@ -35,11 +35,18 @@ import re
 import time
 from pathlib import Path
 
-from TP.rna.funcao_ativacao import FuncaoAtivacaoEnum
-from TP.rna.mnist import _localizar_ficheiro, avaliar, carregar_imagens, carregar_rotulos, classe_prevista
-from TP.rna.rede_neuronal import RedeNeuronal
+import sys
 
-PASTA_MNIST = Path(__file__).with_name("mnist")
+# Implementação da rede (classes) na pasta rna/rede e aplicação mnist em rna/testes
+RNA = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RNA / "rede"))
+sys.path.insert(0, str(RNA / "testes"))
+
+from funcao_ativacao import FuncaoAtivacaoEnum
+from mnist import _localizar_ficheiro, avaliar, carregar_imagens, carregar_rotulos, classe_prevista
+from rede_neuronal import RedeNeuronal
+
+PASTA_MNIST = RNA / "mnist"
 PASTA_RESULTADOS = Path(__file__).with_name("resultados")
 
 
@@ -262,7 +269,7 @@ def main() -> None:
     parser.add_argument("--momentum", type=float, default=0.5)
     parser.add_argument("--hidden-size", type=int, default=32)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--saida", help="pasta de resultados (por omissão TP/rna/resultados/<nome da execução>)")
+    parser.add_argument("--saida", help="pasta de resultados (por omissão resultados/<nome da execução>, junto deste script)")
     parser.add_argument("--graficos-de", nargs="+", metavar="PASTA",
                         help="não treina: refaz os gráficos destas execuções e, se forem várias, compara-as")
     args = parser.parse_args()

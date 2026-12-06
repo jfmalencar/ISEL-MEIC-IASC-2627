@@ -13,8 +13,14 @@ import random
 import struct
 from pathlib import Path
 
-from TP.rna.funcao_ativacao import FuncaoAtivacaoEnum
-from TP.rna.rede_neuronal import RedeNeuronal
+import sys
+
+# Implementação da rede (classes) na pasta rna/rede
+RNA = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RNA / "rede"))
+
+from funcao_ativacao import FuncaoAtivacaoEnum
+from rede_neuronal import RedeNeuronal
 
 
 def _localizar_ficheiro(pasta: Path, nomes: tuple[str, ...]) -> Path:
@@ -114,7 +120,7 @@ def main() -> None:
 
     # Fixar a semente torna a inicialização aleatória da rede reproduzível.
     random.seed(args.seed)
-    pasta_mnist = Path(__file__).with_name("mnist")
+    pasta_mnist = RNA / "mnist"
 
     # Localizar os quatro ficheiros necessários: imagens e rótulos de treino e de teste.
     imagens_treino = _localizar_ficheiro(
