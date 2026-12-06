@@ -91,39 +91,3 @@ Este ficheiro permite comparar diretamente as execuções:
 Para comparações entre algoritmos, devem ser mantidos constantes o número de
 episódios, as sementes, `alfa`, `gama` e `epsilon`. Os parâmetros específicos
 de Dyna-Q e QME devem ser estudados em experiências próprias.
-
-## Exemplo de análise com pandas
-
-```python
-import pandas as pd
-
-episodios = pd.read_csv("resultados/episodios.csv")
-execucoes = pd.read_csv("resultados/execucoes.csv")
-
-treino = episodios[episodios["fase"] == "treino"].copy()
-treino["recompensa_media"] = (
-    treino.groupby(["run_id"])["recompensa"]
-    .transform(lambda serie: serie.rolling(1000, min_periods=1).mean())
-)
-
-avaliacao = episodios[episodios["fase"] == "avaliacao"]
-resumo = (
-    avaliacao.groupby("algoritmo")
-    .agg(
-        recompensa_media=("recompensa", "mean"),
-        taxa_vitoria=("resultado", lambda serie: (serie == "vitoria").mean()),
-        taxa_derrota=("resultado", lambda serie: (serie == "derrota").mean()),
-    )
-)
-print(resumo)
-```
-
-## Recomendações experimentais
-
-1. Usar pelo menos 10 sementes por configuração.
-2. Separar sempre treino e avaliação.
-3. Apresentar média e desvio-padrão entre sementes.
-4. Usar gráficos de recompensa média móvel e taxa de vitória.
-5. Comparar também tempo de execução e número de atualizações.
-6. Variar `num_simulacoes` e `dim_max` separadamente.
-7. Guardar a configuração juntamente com todos os resultados.
