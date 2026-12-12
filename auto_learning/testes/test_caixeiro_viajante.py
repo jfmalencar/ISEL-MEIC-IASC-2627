@@ -62,7 +62,6 @@ class ProblemaCaixeiroViajanteTests(unittest.TestCase):
         self.assertEqual(problema.distancia(resultado), 40)
 
     def test_simulated_annealing_finds_shortest_route_on_a_circle(self):
-        # Cidades num círculo, por ordem baralhada: o percurso mais curto segue o círculo
         random.seed(0)
         angulos = list(range(0, 360, 36))
         random.shuffle(angulos)

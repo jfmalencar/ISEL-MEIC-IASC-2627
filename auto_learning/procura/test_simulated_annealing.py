@@ -64,9 +64,11 @@ class SimulatedAnnealingTests(unittest.TestCase):
         problema = ProblemaDeTeste(Estado(1), {1: [Estado(3)], 3: [Estado(1)]}, solucoes={3})
         temperaturas = []
 
-        resultado = self.algoritmo.simulated_annealing(
-            problema, lambda t: temperaturas.append(t) or 1.0, 100
-        )
+        def f_t(t):
+            temperaturas.append(t)
+            return 1.0
+
+        resultado = self.algoritmo.simulated_annealing(problema, f_t, 100)
 
         self.assertEqual(resultado.valor, 3)
         self.assertEqual(temperaturas, [0])
@@ -75,7 +77,11 @@ class SimulatedAnnealingTests(unittest.TestCase):
         problema = ProblemaDeTeste(Estado(1), {1: [Estado(1)]})
         temperaturas = []
 
-        self.algoritmo.simulated_annealing(problema, lambda t: temperaturas.append(t) or 1.0, 4)
+        def f_t(t):
+            temperaturas.append(t)
+            return 1.0
+
+        self.algoritmo.simulated_annealing(problema, f_t, 4)
 
         self.assertEqual(temperaturas, [0, 1, 2, 3, 4])
 

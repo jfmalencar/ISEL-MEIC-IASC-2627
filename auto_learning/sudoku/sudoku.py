@@ -1,22 +1,26 @@
 import argparse
 import random
 
+import sys
+from pathlib import Path
+
+# Implementação da procura local na pasta auto_learning/procura
+AL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(AL / "procura"))
+
 from estado import Estado
 from hill_climbing import HillClimbing
 from problema import Problema
 from simulated_annealing import SimulatedAnnealing, escalonamento_exponencial
 
 
-# Puzzles com solução única (0 = casa livre), lidos linha a linha.
-# O fácil é o exemplo da Wikipédia; o médio e o difícil foram gerados a partir de uma
-# grelha resolvida, retirando pistas enquanto a solução continuava única.
+# 0 = casa livre. O fácil é o exemplo da Wikipédia.
 PUZZLES = {
     "facil": "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
     "medio": "030670902072095008008000507800061000000000000703920800060037200000419030005006070",
     "dificil": "034000912002090000190040000050700003026003000010004856060000080007400035000000100",
 }
 
-# Índices das casas de cada bloco 3x3
 BLOCOS = [
     [(linha + i) * 9 + (coluna + j) for i in range(3) for j in range(3)]
     for linha in (0, 3, 6)
@@ -46,7 +50,6 @@ class ProblemaSudoku(Problema):
             raise ValueError("o puzzle deve ter 81 algarismos (0 = casa livre)")
         self.pistas = tuple(int(valor) for valor in puzzle)
         self._validar_pistas()
-        # Casas livres de cada bloco: só estas podem mudar
         self.livres = [[casa for casa in bloco if self.pistas[casa] == 0] for bloco in BLOCOS]
         inicial = EstadoSudoku(
             estado_inicial
@@ -57,7 +60,7 @@ class ProblemaSudoku(Problema):
         super().__init__(inicial)
 
     def sucessores(self, estado: EstadoSudoku) -> list[EstadoSudoku]:
-        # Trocar duas casas livres do mesmo bloco: o bloco continua com os números 1 a 9
+        # troca duas casas livres do mesmo bloco
         self._validar_estado(estado)
         sucessores = []
         for livres in self.livres:
@@ -69,7 +72,7 @@ class ProblemaSudoku(Problema):
         return sucessores
 
     def avaliar(self, estado: EstadoSudoku) -> float:
-        # Os blocos estão sempre corretos; contam-se os números repetidos em linhas e colunas
+        # repetidos nas linhas e colunas (os blocos estão sempre certos)
         self._validar_estado(estado)
         grelha = estado.grelha
         conflitos = 0

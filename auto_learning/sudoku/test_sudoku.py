@@ -1,11 +1,17 @@
 import random
 import unittest
 
+import sys
+from pathlib import Path
+
+# Implementação da procura local na pasta auto_learning/procura
+AL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(AL / "procura"))
+
 from hill_climbing import HillClimbing
 from simulated_annealing import SimulatedAnnealing, escalonamento_exponencial
 from sudoku import BLOCOS, PUZZLES, EstadoSudoku, ProblemaSudoku, formatar_grelha
 
-# Solução do puzzle fácil (exemplo da Wikipédia)
 SOLUCAO_FACIL = tuple(
     int(valor)
     for valor in "534678912672195348198342567859761423426853791713924856961537284287419635345286179"
@@ -29,7 +35,6 @@ class ProblemaSudokuTests(unittest.TestCase):
         self.assertTrue(self.problema.solucao(estado))
 
     def test_swap_counts_row_and_column_conflicts(self):
-        # Casas livres do primeiro bloco: 2 (linha 0, coluna 2), 10 e 11 (linha 1)
         linhas_e_colunas_diferentes = EstadoSudoku(trocar(SOLUCAO_FACIL, 2, 10))
         mesma_linha = EstadoSudoku(trocar(SOLUCAO_FACIL, 10, 11))
 

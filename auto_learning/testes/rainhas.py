@@ -1,6 +1,13 @@
 import argparse
 import random
 
+import sys
+from pathlib import Path
+
+# Implementação da procura local na pasta auto_learning/procura
+AL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(AL / "procura"))
+
 from estado import Estado
 from hill_climbing import HillClimbing
 from problema import Problema

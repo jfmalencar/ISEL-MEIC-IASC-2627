@@ -2,6 +2,13 @@ import argparse
 import math
 import random
 
+import sys
+from pathlib import Path
+
+# Implementação da procura local na pasta auto_learning/procura
+AL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(AL / "procura"))
+
 from estado import Estado
 from hill_climbing import HillClimbing
 from problema import Problema
@@ -35,8 +42,7 @@ class ProblemaCaixeiroViajante(Problema):
         super().__init__(inicial)
 
     def sucessores(self, estado: EstadoCaixeiroViajante) -> list[EstadoCaixeiroViajante]:
-        # Alteração de uma sequência parcial do percurso: inverter o troço entre i e j.
-        # A cidade de origem (posição 0) não muda.
+        # inverte o troço entre i e j (a cidade 0 não muda)
         self._validar_estado(estado)
         percurso = estado.percurso
         sucessores = []
