@@ -2,7 +2,8 @@ import random
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Implementação da aprendizagem por reforço na pasta reinf_learning/aprendizagem
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "aprendizagem"))
 
 from agente import Agente
 from cliff_walking_ambiente import AmbienteCliffWalking

@@ -5,7 +5,19 @@ from dataclasses import dataclass
 
 from agente import Agente
 from ambiente.blackjack_ambiente_52 import AmbienteBlackjack52, EstadoBlackjack
-from metricas import ConfiguracaoTreino, MetricasTreino
+
+
+@dataclass(frozen=True)
+class ConfiguracaoTreino:
+    algoritmo: str
+    num_episodios: int = 100_000
+    num_avaliacao: int = 1_000
+    alfa: float = 0.01
+    gama: float = 1.0
+    epsilon: float = 0.1
+    num_simulacoes: int = 5
+    dim_max: int = 10_000
+    semente: int = 42
 
 
 @dataclass
@@ -14,7 +26,6 @@ class ResultadoTreino:
     agente: Agente
     ambiente: AmbienteBlackjack52
     ambiente_avaliacao: AmbienteBlackjack52
-    metricas: MetricasTreino
     recompensa_treino: float
     recompensa_avaliacao: float
 
@@ -38,7 +49,6 @@ class TreinoBlackjack(ABC):
                 algoritmo=self.nome, num_episodios=configuracao
             )
         self.configuracao = configuracao
-        self.metricas = MetricasTreino(configuracao)
 
     @property
     @abstractmethod
@@ -46,33 +56,28 @@ class TreinoBlackjack(ABC):
         """Nome apresentado ao utilizador."""
 
     @abstractmethod
-    def criar_algoritmo(self, agente: Agente, observador):
+    def criar_algoritmo(self, agente: Agente):
         """Cria o algoritmo de aprendizagem usado pelo treino."""
 
     @abstractmethod
     def executar_episodio(self, ambiente, agente: Agente, algoritmo) -> float:
         """Executa um episódio e devolve a recompensa acumulada."""
 
-    def registar_acao(self, estado, acao: int) -> None:
-        self.metricas.registar_acao(estado, acao)
-
-    def treinar(self) -> ResultadoTreino:
+    def treinar(self, ao_fim_episodio=None) -> ResultadoTreino:
         ambiente = AmbienteBlackjack52()
         agente = Agente(
             accoes_disponiveis=[0, 1],
             valor_inicial=0.0,
             epsilon=self.configuracao.epsilon,
         )
-        algoritmo = self.criar_algoritmo(
-            agente, self.metricas.registar_actualizacao
-        )
+        algoritmo = self.criar_algoritmo(agente)
 
         recompensa_treino = 0.0
         for episodio in range(1, self.configuracao.num_episodios + 1):
-            self.metricas.iniciar_episodio(episodio, "treino")
             recompensa = self.executar_episodio(ambiente, agente, algoritmo)
-            self.metricas.finalizar_episodio(recompensa, ambiente, algoritmo)
             recompensa_treino += recompensa
+            if ao_fim_episodio is not None:
+                ao_fim_episodio(episodio, recompensa, algoritmo)
 
         ambiente_avaliacao = AmbienteBlackjack52()
         recompensa_avaliacao = self._avaliar(
@@ -83,7 +88,6 @@ class TreinoBlackjack(ABC):
             agente,
             ambiente,
             ambiente_avaliacao,
-            self.metricas,
             recompensa_treino,
             recompensa_avaliacao,
         )
@@ -93,17 +97,14 @@ class TreinoBlackjack(ABC):
         agente.seleccao_accao.epsilon = 0.0
         recompensa_total = 0.0
         try:
-            for episodio in range(1, self.configuracao.num_avaliacao + 1):
-                self.metricas.iniciar_episodio(episodio, "avaliacao")
+            for _ in range(self.configuracao.num_avaliacao):
                 estado = ambiente.reiniciar()
                 final = False
                 recompensa = 0.0
                 while not final:
                     agente.atualizar_accoes(ambiente.accoes(estado))
                     acao = agente.seleccao_accao.accao_sofrega(estado)
-                    self.registar_acao(estado, acao)
                     estado, recompensa, final = ambiente.passo(acao)
-                self.metricas.finalizar_episodio(recompensa, ambiente, algoritmo)
                 recompensa_total += recompensa
         finally:
             agente.seleccao_accao.epsilon = epsilon_anterior

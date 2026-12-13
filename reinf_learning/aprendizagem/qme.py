@@ -14,9 +14,8 @@ class QME(QLearning):
         gama: float,
         num_sim: int,
         dim_max: int,
-        observador=None,
     ):
-        super().__init__(memoria, seleccao_accao, alfa, gama, observador)
+        super().__init__(memoria, seleccao_accao, alfa, gama)
         self.num_sim = num_sim
         self.memoria_experiencia = MemoriaExperiencia(dim_max)
 
@@ -30,10 +29,10 @@ class QME(QLearning):
         final: bool = False,
     ):
         super().aprender(s, a, r, s_linha, a_linha, final)
-        self.memoria_experiencia.actualizar((s, a, r, s_linha))
+        self.memoria_experiencia.actualizar((s, a, r, s_linha, final))
         self.simular()
 
     def simular(self):
         amostras = self.memoria_experiencia.amostrar(self.num_sim)
-        for s, a, r, s_linha in amostras:
-            super().aprender(s, a, r, s_linha, simulada=True)
+        for s, a, r, s_linha, final in amostras:
+            super().aprender(s, a, r, s_linha, final=final)

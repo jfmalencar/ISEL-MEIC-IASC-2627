@@ -10,8 +10,8 @@ class DynaQ(QLearning):
     Combina a aprendizagem direta a partir do ambiente real com o planeamento por simulação interna
     a partir do modelo do mundo (ModeloTR).
     """
-    def __init__(self, memoria: MemoriaDeAprendizagem, seleccao_accao: SeleccaoAccaoEGreedy, alfa: float = 0.1, gama: float = 0.9, n_simulacoes: int = 5, observador=None):
-        super().__init__(memoria, seleccao_accao, alfa, gama, observador)
+    def __init__(self, memoria: MemoriaDeAprendizagem, seleccao_accao: SeleccaoAccaoEGreedy, alfa: float = 0.1, gama: float = 0.9, n_simulacoes: int = 5):
+        super().__init__(memoria, seleccao_accao, alfa, gama)
         self.n_simulacoes = n_simulacoes
         self.modelo = ModeloTR()  # Modelo do mundo para simulações internas
 
@@ -26,7 +26,7 @@ class DynaQ(QLearning):
         super().aprender(s, a, r, s_linha, a_linha, final)
 
         # Atualizar o modelo do mundo com a experiência real
-        self.modelo.actualizar(s, a, s_linha, r)
+        self.modelo.actualizar(s, a, s_linha, r, final)
 
         # Planeamento por simulação interna
         self.simular()
@@ -39,5 +39,5 @@ class DynaQ(QLearning):
         for _ in range(self.n_simulacoes):
             amostra = self.modelo.amostrar()
             if amostra is not None:
-                s_sim, a_sim, r_sim, s_linha_sim = amostra
-                super().aprender(s_sim, a_sim, r_sim, s_linha_sim, simulada=True)
+                s_sim, a_sim, r_sim, s_linha_sim, final_sim = amostra
+                super().aprender(s_sim, a_sim, r_sim, s_linha_sim, final=final_sim)

@@ -8,13 +8,12 @@ class TreinoQLearning(TreinoBlackjack):
     def nome(self) -> str:
         return "Q-Learning"
 
-    def criar_algoritmo(self, agente: Agente, observador):
+    def criar_algoritmo(self, agente: Agente):
         return QLearning(
             agente.memoria,
             agente.seleccao_accao,
             alfa=self.configuracao.alfa,
             gama=self.configuracao.gama,
-            observador=observador,
         )
 
     def executar_episodio(self, ambiente, agente: Agente, algoritmo) -> float:
@@ -24,7 +23,6 @@ class TreinoQLearning(TreinoBlackjack):
         while not final:
             agente.atualizar_accoes(ambiente.accoes(estado))
             acao = agente.seleccao_accao.seleccionar_accao(estado)
-            self.registar_acao(estado, acao)
             novo_estado, recompensa, final = ambiente.passo(acao)
             algoritmo.aprender(estado, acao, recompensa, novo_estado, final=final)
             estado = novo_estado

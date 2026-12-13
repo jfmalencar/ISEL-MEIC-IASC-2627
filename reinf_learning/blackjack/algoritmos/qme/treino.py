@@ -8,7 +8,7 @@ class TreinoQME(TreinoBlackjack):
     def nome(self) -> str:
         return "QME"
 
-    def criar_algoritmo(self, agente: Agente, observador):
+    def criar_algoritmo(self, agente: Agente):
         return QME(
             agente.memoria,
             agente.seleccao_accao,
@@ -16,7 +16,6 @@ class TreinoQME(TreinoBlackjack):
             gama=self.configuracao.gama,
             num_sim=self.configuracao.num_simulacoes,
             dim_max=self.configuracao.dim_max,
-            observador=observador,
         )
 
     def executar_episodio(self, ambiente, agente: Agente, algoritmo) -> float:
@@ -26,7 +25,6 @@ class TreinoQME(TreinoBlackjack):
         while not final:
             agente.atualizar_accoes(ambiente.accoes(estado))
             acao = agente.seleccao_accao.seleccionar_accao(estado)
-            self.registar_acao(estado, acao)
             novo_estado, recompensa, final = ambiente.passo(acao)
             algoritmo.aprender(estado, acao, recompensa, novo_estado, final=final)
             estado = novo_estado

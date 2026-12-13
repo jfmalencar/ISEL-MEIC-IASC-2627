@@ -3,14 +3,14 @@ import random
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Implementação da aprendizagem por reforço na pasta reinf_learning/aprendizagem
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "aprendizagem"))
 
-from algoritmos._comum import TreinoBlackjack, apresentar_resultados
+from algoritmos._comum import ConfiguracaoTreino, TreinoBlackjack, apresentar_resultados
 from algoritmos.dyna_q.treino import TreinoDynaQ
 from algoritmos.q_learning.treino import TreinoQLearning
 from algoritmos.qme.treino import TreinoQME
 from algoritmos.sarsa.treino import TreinoSARSA
-from metricas import ConfiguracaoTreino, exportar_resultados
 
 
 OPCOES_TREINO = {
@@ -46,7 +46,6 @@ def main():
     parser.add_argument("--epsilon", type=float, default=0.1)
     parser.add_argument("--num-simulacoes", type=int, default=5)
     parser.add_argument("--dim-max", type=int, default=10_000)
-    parser.add_argument("--saida", default="resultados")
     args = parser.parse_args()
 
     classe_treino = selecionar_treino()
@@ -54,7 +53,6 @@ def main():
         parser.error("--sementes deve ser maior que zero")
 
     nome_algoritmo = classe_treino(1).nome
-    resultados = []
     for indice in range(args.sementes):
         semente = 42 + indice
         random.seed(semente)
@@ -68,7 +66,6 @@ def main():
             num_simulacoes=args.num_simulacoes,
             dim_max=args.dim_max,
             semente=semente,
-            run_id=f"{nome_algoritmo}_{semente}",
         )
         treino = classe_treino(configuracao)
         print(
@@ -77,10 +74,6 @@ def main():
         )
         resultado = treino.treinar()
         apresentar_resultados(resultado)
-        resultados.append(resultado)
-
-    exportar_resultados(resultados, args.saida)
-    print(f"\nMétricas exportadas para: {args.saida}")
 
 
 if __name__ == "__main__":

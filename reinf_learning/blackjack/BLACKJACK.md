@@ -94,12 +94,13 @@ O ponto de entrada é:
 python blackjack.py --episodios 100000
 ```
 
-As métricas podem ser configuradas e exportadas para uma pasta:
+Para correr várias sementes:
 
 ```powershell
-python blackjack.py --episodios 100000 --avaliacao 10000 `
-    --sementes 10 --saida resultados
+python blackjack.py --episodios 100000 --avaliacao 10000 --sementes 10
 ```
+
+As experiências para o relatório estão em `../experiencias`.
 
 O treino usa `epsilon` para exploração. A avaliação é executada depois do
 treino com `epsilon = 0`, sem alterar a memória Q.
@@ -146,26 +147,6 @@ Esta tabela mostra a decisão atualmente preferida pelo agente, não uma
 garantia de uma política ótima. A qualidade depende do número de episódios,
 da taxa de aprendizagem, de `epsilon` e da aleatoriedade das cartas.
 
-Para a descrição completa dos ficheiros exportados e da metodologia de análise,
-consultar [`METRICAS.md`](./METRICAS.md).
-
-## Métricas exportadas
-
-Cada execução produz, na pasta indicada por `--saida`:
-
-| Ficheiro | Conteúdo |
-|---|---|
-| `episodios.csv` | Recompensa, resultado, ações, estados, duração e métricas Q por episódio |
-| `atualizacoes_q.csv` | Variação Q, erro temporal e indicação de atualização simulada |
-| `execucoes.csv` | Parâmetros, recompensas, estatísticas e tempos agregados por execução |
-| `configuracoes.json` | Configuração completa de cada execução |
-
-Os episódios têm uma coluna `fase` com os valores `treino` ou `avaliacao`.
-As métricas específicas incluem o tamanho do modelo do Dyna-Q, a ocupação da
-memória de experiências do QME, o número de simulações e o número de
-atualizações Q reais e simuladas. Os CSV podem ser carregados diretamente com
-`pandas`.
-
 ## Relação com a implementação
 
 Os principais ficheiros são:
@@ -179,13 +160,13 @@ Os principais ficheiros são:
 | `algoritmos/sarsa/treino.py` | Treino SARSA |
 | `algoritmos/dyna_q/treino.py` | Treino Dyna-Q |
 | `algoritmos/qme/treino.py` | Treino QME |
-| `agente.py` | Associação entre memória e seletor de ações |
-| `selecao_acao.py` | Política ε-greedy |
-| `memoria_aprendizagem.py` | Tabela Q |
-| `q_learning.py` | Atualização Q-learning |
-| `sarsa.py` | Atualização SARSA |
-| `dyna_q.py` | Atualização Dyna-Q |
-| `qme.py` | Atualização QME e memória de experiências |
+| `../aprendizagem/agente.py` | Associação entre memória e seletor de ações |
+| `../aprendizagem/selecao_acao.py` | Política ε-greedy |
+| `../aprendizagem/memoria_aprendizagem.py` | Tabela Q |
+| `../aprendizagem/q_learning.py` | Atualização Q-learning |
+| `../aprendizagem/sarsa.py` | Atualização SARSA |
+| `../aprendizagem/dyna_q.py` | Atualização Dyna-Q |
+| `../aprendizagem/qme.py` | Atualização QME e memória de experiências |
 
 Para usar a variante sem reposição:
 

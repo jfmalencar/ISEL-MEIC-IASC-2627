@@ -9,11 +9,13 @@ class ModeloTR:
     def __init__(self):
         self.T = {}  # Mapeamento (s, a) -> s_linha
         self.R = {}  # Mapeamento (s, a) -> r
+        self.F = {}  # Mapeamento (s, a) -> final
 
-    def actualizar(self, s: Estado, a, s_linha: Estado, r: float):
+    def actualizar(self, s: Estado, a, s_linha: Estado, r: float, final: bool = False):
         """Atualiza o modelo de transição e recompensa."""
         self.T[(s, a)] = s_linha
         self.R[(s, a)] = r
+        self.F[(s, a)] = final
 
     def amostrar(self):
         if not self.T:
@@ -21,4 +23,4 @@ class ModeloTR:
         s, a = random.choice(list(self.T.keys()))
         s_linha = self.T[(s, a)]
         r = self.R[(s, a)]
-        return s, a, r, s_linha
+        return s, a, r, s_linha, self.F[(s, a)]
