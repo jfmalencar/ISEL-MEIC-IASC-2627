@@ -153,7 +153,7 @@ def main() -> None:
     )
     print(
         f"Treino MNIST: {len(X_treino)} amostras, "
-        f"teste: {len(X_teste)} amostras, épocas: {args.epochs}"
+        f"teste: {len(X_teste)} amostras, epocas: {args.epochs}"
     )
 
     # Treinar com retropropagação: em cada amostra, a rede calcula o erro,
@@ -169,7 +169,7 @@ def main() -> None:
 
     # Avaliar com dados que não foram usados durante o treino.
     precisao = avaliar(rede, X_teste, Y_teste)
-    print(f"Precisão no conjunto de teste: {precisao:.2%}")
+    print(f"Precisao no conjunto de teste: {precisao:.2%}")
 
 
 if __name__ == "__main__":

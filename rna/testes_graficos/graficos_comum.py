@@ -130,7 +130,7 @@ def treinar_e_registar(app: Aplicacao, args) -> Path:
 
     random.seed(args.seed)
     rede = RedeNeuronal(forma=forma, phi=FuncaoAtivacaoEnum[funcao].value)
-    print(f"{nome}: forma {forma}, até {args.epochs} épocas ou erro <= {args.erro_max}")
+    print(f"{nome}: forma {forma}, ate {args.epochs} epocas ou erro <= {args.erro_max}")
 
     linhas_epocas, linhas_saidas = [], []
     convergiu = False
@@ -163,8 +163,8 @@ def treinar_e_registar(app: Aplicacao, args) -> Path:
             break
 
     ultima = linhas_epocas[-1]
-    print(f"  {'convergiu' if convergiu else 'não convergiu'} em {len(linhas_epocas)} épocas; "
-          f"erro {ultima['erro_criterio']:.4f}, exatidão treino {ultima['exatidao_treino']:.0%}, "
+    print(f"  {'convergiu' if convergiu else 'nao convergiu'} em {len(linhas_epocas)} epocas; "
+          f"erro {ultima['erro_criterio']:.4f}, exatidao treino {ultima['exatidao_treino']:.0%}, "
           f"teste {ultima['exatidao_teste']:.0%}")
 
     previsoes = []
@@ -203,7 +203,7 @@ def carregar_plt():
         plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3})
         return plt
     except ImportError:
-        print("matplotlib não está instalado (pip install matplotlib): gráficos não gerados.")
+        print("matplotlib nao esta instalado (pip install matplotlib): graficos nao gerados.")
         return None
 
 
@@ -303,24 +303,24 @@ def gerar_comparacao(pastas: list[Path], saida: Path):
     _epocas_inteiras(plt, e1, e2)
     fig.tight_layout()
     guardar(plt, fig, saida, "comparacao")
-    print(f"Comparação em: {saida / 'comparacao.png'}")
+    print(f"Comparacao em: {saida / 'comparacao.png'}")
 
 
 # ---------------------------------------------------------------------------------------------
 # Linha de comandos
 # ---------------------------------------------------------------------------------------------
 def main(app: Aplicacao, descricao: str) -> None:
-    parser = argparse.ArgumentParser(description=descricao, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--epochs", type=int, default=app.n_epocas, help="número máximo de épocas")
-    parser.add_argument("--erro-max", type=float, default=app.erro_max, help="erro máximo (critério de paragem)")
-    parser.add_argument("--learning-rate", type=float, default=app.taxa_aprendizagem, help="taxa de aprendizagem α")
-    parser.add_argument("--momentum", type=float, default=app.momento, help="factor de momento β")
-    parser.add_argument("--hidden-size", type=int, default=app.forma[1], help="neurónios da camada escondida")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--epochs", type=int, default=app.n_epocas, help="numero maximo de epocas")
+    parser.add_argument("--erro-max", type=float, default=app.erro_max, help="erro maximo (criterio de paragem)")
+    parser.add_argument("--learning-rate", type=float, default=app.taxa_aprendizagem, help="taxa de aprendizagem alfa")
+    parser.add_argument("--momentum", type=float, default=app.momento, help="factor de momento beta")
+    parser.add_argument("--hidden-size", type=int, default=app.forma[1], help="neuronios da camada escondida")
     parser.add_argument("--funcao-ativacao", choices=["TANH", "SIGMOID"], default=app.funcao_ativacao)
     parser.add_argument("--seed", type=int, default=app.semente)
-    parser.add_argument("--saida", help="pasta de resultados (por omissão resultados/<nome da execução>, junto deste script)")
+    parser.add_argument("--saida", help="pasta de resultados (por omissao resultados/<nome da execucao>, junto deste script)")
     parser.add_argument("--graficos-de", nargs="+", metavar="PASTA",
-                        help="não treina: refaz os gráficos destas execuções e, se forem várias, compara-as")
+                        help="nao treina: refaz os graficos destas execucoes e, se forem varias, compara-as")
     args = parser.parse_args()
 
     if args.graficos_de:

@@ -69,11 +69,6 @@ class AmbienteBlackjack52:
         else:
             self.empates += 1
 
-    def reiniciar_estatisticas(self) -> None:
-        self.vitorias = 0
-        self.derrotas = 0
-        self.empates = 0
-
     def reiniciar(self) -> EstadoBlackjack:
         self._baralho = self._novo_baralho()
         random.shuffle(self._baralho)
@@ -126,8 +121,3 @@ class AmbienteBlackjack52:
             )
         self._registar_resultado(recompensa)
         return self.estado_atual, recompensa, True
-
-    @property
-    def cartas_restantes(self) -> int:
-        """Número de cartas físicas ainda disponíveis no episódio."""
-        return len(self._baralho)

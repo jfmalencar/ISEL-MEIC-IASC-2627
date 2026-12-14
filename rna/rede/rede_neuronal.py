@@ -175,5 +175,5 @@ class RedeNeuronal:
                 print(f"{erro_epoca:.6f}, ", end="")
             # Se o erro médio for menor que o erro máximo, interromper o treino
             if erro_epoca <= erro_max:
-                print(f"Numero de épocas: {epoca + 1}")
+                print(f"Numero de epocas: {epoca + 1}")
                 break

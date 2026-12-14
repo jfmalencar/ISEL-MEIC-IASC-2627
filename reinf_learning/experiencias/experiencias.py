@@ -1,12 +1,13 @@
 """Experiências da Parte 2 para o relatório.
 
-Uso: python experiencias.py [--experiencia e1 e2 e3 e6 e7] [--sementes 10] [--episodios 100000]
+Uso: python experiencias.py [--experiencia e1 e2 e3 e4 e5] [--sementes 10] [--episodios 100000]
 """
 import argparse
 import csv
 import random
 import statistics
 import time
+import unicodedata
 from pathlib import Path
 
 import sys
@@ -17,13 +18,13 @@ sys.path.insert(0, str(RL / "aprendizagem"))
 sys.path.insert(0, str(RL / "blackjack"))
 sys.path.insert(0, str(RL / "testes"))
 
-from agente import Agente
 from algoritmos._comum import ConfiguracaoTreino
 from algoritmos.dyna_q.treino import TreinoDynaQ
 from algoritmos.q_learning.treino import TreinoQLearning
 from algoritmos.qme.treino import TreinoQME
 from algoritmos.sarsa.treino import TreinoSARSA
 from ambiente.blackjack_ambiente_52 import EstadoBlackjack
+from cliff_walking import caminho_sofrego, treinar
 from cliff_walking_ambiente import AmbienteCliffWalking
 from q_learning import QLearning
 from sarsa import SARSA
@@ -37,7 +38,7 @@ NUM_AVALIACAO = 10_000
 def treinar_blackjack(classe, semente: int, episodios: int) -> dict:
     random.seed(semente)
     treino = classe(ConfiguracaoTreino(algoritmo="", num_episodios=episodios,
-                                       num_avaliacao=NUM_AVALIACAO, semente=semente))
+                                       num_avaliacao=NUM_AVALIACAO))
     blocos, max_q, soma = [], [], [0.0]
 
     def ao_fim_episodio(episodio, recompensa, algoritmo):
@@ -94,7 +95,7 @@ def media_dp(valores, casas: int = 3) -> str:
 def escrever_resumo(saida: Path, titulo: str, linhas: list[dict], nota: str) -> None:
     texto = f"# {titulo}\n\n{nota}\n\n{tabela_md(linhas)}\n"
     (saida / "resumo.md").write_text(texto, encoding="utf-8")
-    print(texto)
+    print(unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode())
 
 
 def carregar_plt():
@@ -105,7 +106,7 @@ def carregar_plt():
         plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3})
         return plt
     except ImportError:
-        print("  matplotlib não está instalado (pip install matplotlib): gráficos não gerados.")
+        print("  matplotlib nao esta instalado (pip install matplotlib): graficos nao gerados.")
         return None
 
 
@@ -124,7 +125,7 @@ def curva_media(execucoes: list[dict], campo: str):
 
 
 def e1(sementes: int, episodios: int) -> None:
-    print(f"E1: curva de aprendizagem no blackjack, {episodios} episódios, {sementes} sementes")
+    print(f"E1: curva de aprendizagem no blackjack, {episodios} episodios, {sementes} sementes")
     saida = pasta("e1_curva_aprendizagem")
     treinos = treinos_blackjack(sementes, episodios)
     linhas = []
@@ -153,7 +154,7 @@ def e1(sementes: int, episodios: int) -> None:
 
 
 def e2(sementes: int, episodios: int) -> None:
-    print(f"E2: avaliação sôfrega no blackjack ({NUM_AVALIACAO} jogos por semente)")
+    print(f"E2: avaliacao sofrega no blackjack ({NUM_AVALIACAO} jogos por semente)")
     saida = pasta("e2_avaliacao")
     treinos = treinos_blackjack(sementes, episodios)
     linhas, resumo = [], []
@@ -190,7 +191,7 @@ def e2(sementes: int, episodios: int) -> None:
 
 
 def e3(sementes: int, episodios: int) -> None:
-    print("E3: política e valor aprendidos no blackjack")
+    print("E3: politica e valor aprendidos no blackjack")
     saida = pasta("e3_politica")
     treinos = treinos_blackjack(sementes, episodios)
     linhas = []
@@ -235,54 +236,21 @@ def e3(sementes: int, episodios: int) -> None:
             plt.close(fig)
 
 
-def treinar_cliff(classe, semente: int, episodios: int) -> dict:
-    random.seed(semente)
-    ambiente = AmbienteCliffWalking()
-    agente = Agente(accoes_disponiveis=[0, 1, 2, 3], valor_inicial=0.0, epsilon=0.1)
-    algoritmo = classe(agente.memoria, agente.seleccao_accao, alfa=0.1, gama=1.0)
-    recompensas = []
-    for _ in range(episodios):
-        estado = ambiente.reiniciar()
-        agente.atualizar_accoes(ambiente.accoes(estado))
-        acao = agente.seleccao_accao.seleccionar_accao(estado)
-        total, final = 0.0, False
-        while not final:
-            novo_estado, recompensa, final, _ = ambiente.passo(acao)
-            total += recompensa
-            proxima = None
-            if not final:
-                agente.atualizar_accoes(ambiente.accoes(novo_estado))
-                proxima = agente.seleccao_accao.seleccionar_accao(novo_estado)
-            algoritmo.aprender(estado, acao, recompensa, novo_estado, proxima, final)
-            estado, acao = novo_estado, proxima
-        recompensas.append(total)
-    return {"recompensas": recompensas, "caminho": caminho_sofrego(agente.memoria),
-            "quedas": ambiente.quedas_no_precipicio}
-
-
-def caminho_sofrego(memoria, max_passos: int = 100) -> list[int]:
-    ambiente = AmbienteCliffWalking()
-    estado = ambiente.reiniciar()
-    caminho = [estado]
-    for _ in range(max_passos):
-        acao = max(ambiente.ACCOES, key=lambda a: memoria.q(estado, a))
-        estado, recompensa, final, _ = ambiente.passo(acao)
-        caminho.append(estado)
-        if final or recompensa == -100.0:
-            break
-    return caminho
-
-
 def junto_ao_precipicio(caminho: list[int]) -> bool:
     return any(s + AmbienteCliffWalking.N_COLUNAS in AmbienteCliffWalking.PRECIPICIO for s in caminho)
 
 
-def e6(sementes: int, episodios: int = 500) -> None:
-    print(f"E6: SARSA vs Q-Learning no Cliff Walking, {episodios} episódios, {sementes} sementes")
-    saida = pasta("e6_cliff_walking")
+def e4(sementes: int, episodios: int = 750) -> None:
+    print(f"E4: SARSA vs Q-Learning no Cliff Walking, {episodios} episodios, {sementes} sementes")
+    saida = pasta("e4_cliff_walking")
     algs = {"SARSA": SARSA, "Q-Learning": QLearning}
-    execucoes = {nome: [treinar_cliff(classe, 42 + i, episodios) for i in range(sementes)]
-                 for nome, classe in algs.items()}
+    execucoes = {nome: [] for nome in algs}
+    for nome, classe in algs.items():
+        for i in range(sementes):
+            agente, ambiente, recompensas, passos = treinar(classe, episodios, 42 + i)
+            execucoes[nome].append({"recompensas": recompensas, "passos": passos,
+                                    "caminho": caminho_sofrego(agente.memoria),
+                                    "quedas": ambiente.quedas_no_precipicio})
     linhas = []
     for nome, lista in execucoes.items():
         medias, _ = curva_media(lista, "recompensas")
@@ -293,10 +261,11 @@ def e6(sementes: int, episodios: int = 500) -> None:
     for nome, lista in execucoes.items():
         resumo.append({"algoritmo": nome,
                        "recompensa (últimos 100 ep.)": media_dp((statistics.mean(e["recompensas"][-100:]) for e in lista), 1),
+                       "passos (últimos 100 ep.)": media_dp((statistics.mean(e["passos"][-100:]) for e in lista), 1),
                        "quedas no precipício": media_dp((e["quedas"] for e in lista), 1),
                        "passos do caminho sôfrego": media_dp((len(e["caminho"]) - 1 for e in lista), 1),
                        "caminhos junto ao precipício": f"{sum(junto_ao_precipicio(e['caminho']) for e in lista)}/{len(lista)}"})
-    escrever_resumo(saida, "E6 - Cliff Walking: SARSA vs Q-Learning", resumo,
+    escrever_resumo(saida, "E4 - Cliff Walking: SARSA vs Q-Learning", resumo,
                     f"alfa = 0.1, gama = 1, epsilon = 0.1; {episodios} episódios; {sementes} sementes. "
                     "O caminho ótimo tem 13 passos e passa junto ao precipício.")
 
@@ -340,9 +309,9 @@ def sem_final(classe):
     return TreinoSemFinal
 
 
-def e7(sementes: int, episodios: int) -> None:
-    print("E7: Dyna-Q e QME com e sem estado final nas simulações")
-    saida = pasta("e7_estado_final")
+def e5(sementes: int, episodios: int) -> None:
+    print("E5: Dyna-Q e QME com e sem estado final nas simulacoes")
+    saida = pasta("e5_estado_final")
     treinos = treinos_blackjack(sementes, episodios)
     variantes = {}
     for nome in ("Dyna-Q", "QME"):
@@ -359,8 +328,8 @@ def e7(sementes: int, episodios: int) -> None:
                        "recompensa média (avaliação)": media_dp(
                            e["resultado"].recompensa_avaliacao / NUM_AVALIACAO for e in execucoes)})
     escrever_csv(saida / "max_q.csv", linhas)
-    escrever_resumo(saida, "E7 - Tratamento do estado final nas simulações", resumo,
-                    "A recompensa máxima de um jogo é 1.5; sem o estado final, Q(s, stick) é actualizado a partir de "
+    escrever_resumo(saida, "E5 - Tratamento do estado final nas simulações", resumo,
+                    "A recompensa máxima de um jogo é 1.5; sem o estado final, Q(s, stick) é atualizado a partir de "
                     f"Q(s, .), porque o ambiente devolve s' = s. {sementes} sementes.")
 
     plt = carregar_plt()
@@ -376,19 +345,19 @@ def e7(sementes: int, episodios: int) -> None:
         guardar(plt, fig, saida, "max_q")
 
 
-EXPERIENCIAS = {"e1": e1, "e2": e2, "e3": e3, "e6": e6, "e7": e7}
+EXPERIENCIAS = {"e1": e1, "e2": e2, "e3": e3, "e4": e4, "e5": e5}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Experiências da Parte 2 para o relatório")
+    parser = argparse.ArgumentParser(description="Experiencias da Parte 2 para o relatorio")
     parser.add_argument("--experiencia", nargs="+", choices=tuple(EXPERIENCIAS), default=list(EXPERIENCIAS))
     parser.add_argument("--sementes", type=int, default=10)
     parser.add_argument("--episodios", type=int, default=100_000)
     args = parser.parse_args()
     for nome in args.experiencia:
         inicio = time.perf_counter()
-        if nome == "e6":
-            e6(args.sementes)
+        if nome == "e4":
+            e4(args.sementes)
         else:
             EXPERIENCIAS[nome](args.sementes, args.episodios)
         print(f"({nome} em {time.perf_counter() - inicio:.0f} s; resultados em {PASTA_RESULTADOS})\n")

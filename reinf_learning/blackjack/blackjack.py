@@ -22,18 +22,18 @@ OPCOES_TREINO = {
 
 
 def selecionar_treino() -> TreinoBlackjack:
-    print("=== Blackjack: seleção do método de treino ===")
+    print("=== Blackjack: selecao do metodo de treino ===")
     print("1 - Q-Learning")
     print("2 - SARSA")
     print("3 - Dyna-Q")
     print("4 - QME")
 
     while True:
-        opcao = input("Escolha o método de treino: ").strip()
+        opcao = input("Escolha o metodo de treino: ").strip()
         classe_treino = OPCOES_TREINO.get(opcao)
         if classe_treino is not None:
             return classe_treino
-        print("Opção inválida. Escolha um método entre 1 e 4.")
+        print("Opcao invalida. Escolha um metodo entre 1 e 4.")
 
 
 def main():
@@ -65,12 +65,11 @@ def main():
             epsilon=args.epsilon,
             num_simulacoes=args.num_simulacoes,
             dim_max=args.dim_max,
-            semente=semente,
         )
         treino = classe_treino(configuracao)
         print(
             f"\nA iniciar o treino {treino.nome} "
-            f"(execução {indice + 1}/{args.sementes})..."
+            f"(execucao {indice + 1}/{args.sementes})..."
         )
         resultado = treino.treinar()
         apresentar_resultados(resultado)

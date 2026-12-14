@@ -1,6 +1,6 @@
 """Experiências da Parte 3 para o relatório.
 
-Uso: python experiencias.py [--experiencia e1 e4 e5 e7] [--sementes 10]
+Uso: python experiencias.py [--experiencia e1 e2 e3 e4] [--sementes 10]
 """
 import argparse
 import csv
@@ -8,6 +8,7 @@ import itertools
 import random
 import statistics
 import time
+import unicodedata
 from pathlib import Path
 
 import sys
@@ -124,7 +125,7 @@ def carregar_plt():
         plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3})
         return plt
     except ImportError:
-        print("  matplotlib não está instalado (pip install matplotlib): gráficos não gerados.")
+        print("  matplotlib nao esta instalado (pip install matplotlib): graficos nao gerados.")
         return None
 
 
@@ -136,7 +137,7 @@ def guardar(plt, fig, caminho: Path, nome: str) -> None:
 
 
 def e1(sementes: int) -> None:
-    print(f"E1: 8 rainhas, 5 variantes, {sementes} tabuleiros iniciais aleatórios")
+    print(f"E1: 8 rainhas, 5 variantes, {sementes} tabuleiros iniciais aleatorios")
     saida = pasta("e1_rainhas_variantes")
     algs = algoritmos(reinicios=100, t0=1.0, k=0.999, t_max=5000)
     linhas = []
@@ -193,10 +194,10 @@ def e1(sementes: int) -> None:
         guardar(plt, fig, saida, "custo")
 
 
-def e4(sementes: int) -> None:
+def e2(sementes: int) -> None:
     t0, k, t_max = 100.0, 0.99, 1000
-    print(f"E4: simulated annealing no caixeiro viajante (10 cidades, T0={t0:g}, k={k:g}, tmax={t_max}), {sementes} sementes")
-    saida = pasta("e4_sa_aceitacao")
+    print(f"E2: simulated annealing no caixeiro viajante (10 cidades, T0={t0:g}, k={k:g}, tmax={t_max}), {sementes} sementes")
+    saida = pasta("e2_sa_aceitacao")
     f_t = escalonamento_exponencial(t0, k)
     janela = 50
     linhas, distancias = [], []
@@ -224,7 +225,7 @@ def e4(sementes: int) -> None:
                        "pioras aceites": f"{(sum(l['aceite'] for l in sel) / len(sel)) if sel else 0:.0%}"})
     finais = [statistics.mean(l["distancia_atual"] for l in linhas if l["semente"] == s and l["t"] == max(
         m["t"] for m in linhas if m["semente"] == s)) for s in range(sementes)]
-    escrever_resumo(saida, "E4 - Simulated annealing: aceitação de pioras", resumo,
+    escrever_resumo(saida, "E2 - Simulated annealing: aceitação de pioras", resumo,
                     f"Caixeiro viajante com 10 cidades, T(t) = {t0:g}*{k:g}^t, {sementes} sementes. "
                     f"Distância inicial {statistics.mean(distancias):.1f}, final {media_dp(finais)}.")
 
@@ -254,9 +255,9 @@ def e4(sementes: int) -> None:
         guardar(plt, fig, saida, "aceitacao")
 
 
-def e5(sementes: int) -> None:
-    print(f"E5: caixeiro viajante com 10, 20 e 30 cidades, {sementes} percursos iniciais aleatórios")
-    saida = pasta("e5_caixeiro_parametros")
+def e3(sementes: int) -> None:
+    print(f"E3: caixeiro viajante com 10, 20 e 30 cidades, {sementes} percursos iniciais aleatorios")
+    saida = pasta("e3_caixeiro_parametros")
     hc, sa = HillClimbing(), SimulatedAnnealing()
     algs = {
         "hill-climbing original": lambda p: hc.hill_climbing(p),
@@ -277,7 +278,7 @@ def e5(sementes: int) -> None:
                                "distancia": round(-r["valor_final"], 3), "avaliacoes": r["avaliacoes"],
                                "sucessores_gerados": r["sucessores_gerados"],
                                "tempo_s": round(r["tempo_s"], 3)})
-        print(f"  {n} cidades concluído")
+        print(f"  {n} cidades concluido")
     escrever_csv(saida / "execucoes.csv", linhas)
 
     melhor = {n: min(l["distancia"] for l in linhas if l["cidades"] == n) for n in (10, 20, 30)}
@@ -290,7 +291,7 @@ def e5(sementes: int) -> None:
                        "avaliações": media_dp(l["avaliacoes"] for l in sel),
                        "sucessores gerados": media_dp(l["sucessores_gerados"] for l in sel),
                        "tempo (s)": media_dp(l["tempo_s"] for l in sel)})
-    escrever_resumo(saida, "E5 - Caixeiro viajante: parâmetros do SA e tamanho do problema", resumo,
+    escrever_resumo(saida, "E3 - Caixeiro viajante: parâmetros do SA e tamanho do problema", resumo,
                     f"{sementes} percursos iniciais aleatórios por tamanho (cidades geradas com a semente 1); "
                     "'melhor encontrado' = menor distância obtida por qualquer algoritmo nesse tamanho.")
 
@@ -309,9 +310,9 @@ def e5(sementes: int) -> None:
         guardar(plt, fig, saida, "qualidade")
 
 
-def e7(sementes: int) -> None:
-    print(f"E7: Sudoku, 3 puzzles x 5 variantes, {sementes} sementes")
-    saida = pasta("e7_sudoku")
+def e4(sementes: int) -> None:
+    print(f"E4: Sudoku, 3 puzzles x 5 variantes, {sementes} sementes")
+    saida = pasta("e4_sudoku")
     algs = algoritmos(reinicios=50, t0=1.0, k=0.9995, t_max=15000)
     linhas, trajetorias = [], {}
     for puzzle in ("facil", "medio", "dificil"):
@@ -326,7 +327,7 @@ def e7(sementes: int) -> None:
                                "sucessores_gerados": r["sucessores_gerados"], "tempo_s": round(r["tempo_s"], 3)})
                 if puzzle == "medio" and semente == 0 and not nome.startswith("reinício"):
                     trajetorias[nome] = [-v for v in r["instrumentado"].valores]
-        print(f"  puzzle {puzzle} concluído")
+        print(f"  puzzle {puzzle} concluido")
     escrever_csv(saida / "execucoes.csv", linhas)
 
     resumo = []
@@ -338,7 +339,7 @@ def e7(sementes: int) -> None:
                        "avaliações": media_dp(l["avaliacoes"] for l in sel),
                        "sucessores gerados": media_dp(l["sucessores_gerados"] for l in sel),
                        "tempo (s)": media_dp(l["tempo_s"] for l in sel)})
-    escrever_resumo(saida, "E7 - Sudoku: variantes por puzzle", resumo,
+    escrever_resumo(saida, "E4 - Sudoku: variantes por puzzle", resumo,
                     f"{sementes} estados iniciais aleatórios por puzzle (o mesmo para todas as variantes); "
                     "pistas: fácil 30, médio 32, difícil 28.")
 
@@ -367,14 +368,14 @@ def e7(sementes: int) -> None:
 def escrever_resumo(saida: Path, titulo: str, linhas: list[dict], nota: str) -> None:
     texto = f"# {titulo}\n\n{nota}\n\n{tabela_md(linhas)}\n"
     (saida / "resumo.md").write_text(texto, encoding="utf-8")
-    print(texto)
+    print(unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode())
 
 
-EXPERIENCIAS = {"e1": e1, "e4": e4, "e5": e5, "e7": e7}
+EXPERIENCIAS = {"e1": e1, "e2": e2, "e3": e3, "e4": e4}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Experiências da Parte 3 para o relatório")
+    parser = argparse.ArgumentParser(description="Experiencias da Parte 3 para o relatorio")
     parser.add_argument("--experiencia", nargs="+", choices=tuple(EXPERIENCIAS), default=list(EXPERIENCIAS))
     parser.add_argument("--sementes", type=int, default=10)
     parser.add_argument("--sementes-rainhas", type=int, default=30)

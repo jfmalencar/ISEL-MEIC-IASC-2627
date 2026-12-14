@@ -17,14 +17,12 @@ class ConfiguracaoTreino:
     epsilon: float = 0.1
     num_simulacoes: int = 5
     dim_max: int = 10_000
-    semente: int = 42
 
 
 @dataclass
 class ResultadoTreino:
     configuracao: ConfiguracaoTreino
     agente: Agente
-    ambiente: AmbienteBlackjack52
     ambiente_avaliacao: AmbienteBlackjack52
     recompensa_treino: float
     recompensa_avaliacao: float
@@ -80,19 +78,16 @@ class TreinoBlackjack(ABC):
                 ao_fim_episodio(episodio, recompensa, algoritmo)
 
         ambiente_avaliacao = AmbienteBlackjack52()
-        recompensa_avaliacao = self._avaliar(
-            ambiente_avaliacao, agente, algoritmo
-        )
+        recompensa_avaliacao = self._avaliar(ambiente_avaliacao, agente)
         return ResultadoTreino(
             self.configuracao,
             agente,
-            ambiente,
             ambiente_avaliacao,
             recompensa_treino,
             recompensa_avaliacao,
         )
 
-    def _avaliar(self, ambiente, agente, algoritmo) -> float:
+    def _avaliar(self, ambiente, agente) -> float:
         epsilon_anterior = agente.seleccao_accao.epsilon
         agente.seleccao_accao.epsilon = 0.0
         recompensa_total = 0.0
@@ -116,15 +111,15 @@ def apresentar_resultados(resultado: ResultadoTreino) -> None:
     ambiente = resultado.ambiente_avaliacao
     episodios = config.num_avaliacao
     print(f"\n=== RESULTADOS: {config.algoritmo} ===")
-    print(f"Episódios de treino: {config.num_episodios}")
-    print(f"Recompensa média de treino: {resultado.recompensa_treino / config.num_episodios:.4f}")
+    print(f"Episodios de treino: {config.num_episodios}")
+    print(f"Recompensa media de treino: {resultado.recompensa_treino / config.num_episodios:.4f}")
     if episodios:
-        print(f"Recompensa média de avaliação: {resultado.recompensa_avaliacao / episodios:.4f}")
-        print(f"Vitórias na avaliação: {ambiente.vitorias} ({ambiente.vitorias / episodios:.2%})")
-        print(f"Derrotas na avaliação: {ambiente.derrotas} ({ambiente.derrotas / episodios:.2%})")
-        print(f"Empates na avaliação: {ambiente.empates} ({ambiente.empates / episodios:.2%})")
+        print(f"Recompensa media de avaliacao: {resultado.recompensa_avaliacao / episodios:.4f}")
+        print(f"Vitorias na avaliacao: {ambiente.vitorias} ({ambiente.vitorias / episodios:.2%})")
+        print(f"Derrotas na avaliacao: {ambiente.derrotas} ({ambiente.derrotas / episodios:.2%})")
+        print(f"Empates na avaliacao: {ambiente.empates} ({ambiente.empates / episodios:.2%})")
 
-    print("\n=== POLÍTICA APRENDIDA (Sem Ás Utilizável) ===")
+    print("\n=== POLITICA APRENDIDA (Sem As Utilizavel) ===")
     print("Soma J. | Dealer (1..10)  [0 = Stick, 1 = Hit]")
     print("-" * 60)
     for soma in range(12, 22):

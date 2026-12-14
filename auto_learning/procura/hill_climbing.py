@@ -16,7 +16,7 @@ class HillClimbing:
             if novo_estado is None:
                 break
             valor_novo_estado = problema.avaliar(novo_estado)
-            if novo_estado is None or valor_novo_estado <= valor_estado:
+            if valor_novo_estado <= valor_estado:
                 break
             else:
                 estado = novo_estado
@@ -41,7 +41,6 @@ class HillClimbing:
         self, problema: Problema
     ) -> Estado:
         estado = problema.estado_inicial
-        valor_estado = float('-inf')
         while True:
             valor_estado = problema.avaliar(estado)
             sucessores = list(problema.sucessores(estado))
@@ -52,7 +51,6 @@ class HillClimbing:
                     break
             else:
                 return estado
-        
 
     def random_restart_hill_climbing(
         self, problema: Problema, max_reinicios: int

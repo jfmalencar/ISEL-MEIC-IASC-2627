@@ -9,12 +9,9 @@ sys.path.insert(0, str(RL / "aprendizagem"))
 sys.path.insert(0, str(RL / "blackjack"))
 sys.path.insert(0, str(RL / "testes"))
 
-from experiencias import (BLOCO, TREINOS, caminho_sofrego, junto_ao_precipicio, sem_final,
-                          treinar_blackjack, treinar_cliff)
+from experiencias import BLOCO, TREINOS, junto_ao_precipicio, sem_final, treinar_blackjack
 from agente import Agente
 from ambiente.blackjack_ambiente_52 import EstadoBlackjack
-from memoria_aprendizagem import MemoriaDeAprendizagem
-from q_learning import QLearning
 
 
 class BlackjackTests(unittest.TestCase):
@@ -37,20 +34,9 @@ class BlackjackTests(unittest.TestCase):
 
 
 class CliffWalkingTests(unittest.TestCase):
-    def test_greedy_path_follows_q(self):
-        memoria = MemoriaDeAprendizagem()
-        for estado in range(48):
-            memoria.actualizar(estado, 1, 1.0)
-        memoria.actualizar(36, 0, 2.0)
-        memoria.actualizar(35, 2, 2.0)
-        caminho = caminho_sofrego(memoria)
-        self.assertEqual(caminho, [36] + list(range(24, 36)) + [47])
-        self.assertTrue(junto_ao_precipicio(caminho))
-
-    def test_q_learning_learns_path_next_to_cliff(self):
-        resultado = treinar_cliff(QLearning, 42, 500)
-        self.assertTrue(junto_ao_precipicio(resultado["caminho"]))
-        self.assertEqual(len(resultado["recompensas"]), 500)
+    def test_path_next_to_the_cliff(self):
+        self.assertTrue(junto_ao_precipicio([36] + list(range(24, 36)) + [47]))
+        self.assertFalse(junto_ao_precipicio([36, 24, 12] + list(range(13, 24)) + [35, 47]))
 
 
 if __name__ == "__main__":

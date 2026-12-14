@@ -1,6 +1,9 @@
 import random
 
 class MemoriaExperiencia:
+    """Memória de experiência (RA-5 p. 2-5): guarda as últimas dim_max experiências
+    (s, a, r, s', final) e devolve amostras aleatórias sem repetição."""
+
     def __init__(self, dim_max: int):
         if dim_max <= 0:
             raise ValueError("dim_max deve ser maior que zero")

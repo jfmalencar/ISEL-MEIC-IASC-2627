@@ -18,6 +18,7 @@ class ModeloTR:
         self.F[(s, a)] = final
 
     def amostrar(self):
+        """Escolhe ao acaso um par (s, a) já observado e devolve a transição guardada (RA-4 p. 14)."""
         if not self.T:
             return None
         s, a = random.choice(list(self.T.keys()))

@@ -18,47 +18,58 @@ SIMBOLOS = {
 }
 
 
-def executar_teste_cliff_walking() -> None:
-    random.seed(42)
-    ambiente = AmbienteCliffWalking(is_slippery=False)
+def treinar(classe, num_episodios: int = 750, semente: int = 42):
+    random.seed(semente)
+    ambiente = AmbienteCliffWalking()
     agente = Agente(accoes_disponiveis=[0, 1, 2, 3], valor_inicial=0.0, epsilon=0.1)
-    q_learning = QLearning(
-        memoria=agente.memoria,
-        seleccao_accao=agente.seleccao_accao,
-        alfa=0.1,
-        gama=1.0,
-    )
-
-    num_episodios = 1000000
-    recompensa_total = 0.0
-    passos_totais = 0
-
-    print(
-        "--- A iniciar o treino do agente no Cliff Walking "
-        f"({num_episodios} episódios) ---"
-    )
+    algoritmo = classe(agente.memoria, agente.seleccao_accao, alfa=0.1, gama=1.0)
+    recompensas, passos = [], []
     for _ in range(num_episodios):
         estado = ambiente.reiniciar()
-        final = False
-
+        acao = agente.seleccao_accao.seleccionar_accao(estado)
+        total, n, final = 0.0, 0, False
         while not final:
-            agente.atualizar_accoes(ambiente.accoes(estado))
-            acao = agente.seleccao_accao.seleccionar_accao(estado)
-            novo_estado, recompensa, final, _ = ambiente.passo(acao)
-            q_learning.aprender(estado, acao, recompensa, novo_estado, final=final)
-            estado = novo_estado
-            recompensa_total += recompensa
-            passos_totais += 1
+            novo_estado, recompensa, final = ambiente.passo(acao)
+            total += recompensa
+            n += 1
+            proxima = None if final else agente.seleccao_accao.seleccionar_accao(novo_estado)
+            algoritmo.aprender(estado, acao, recompensa, novo_estado, proxima, final)
+            estado, acao = novo_estado, proxima
+        recompensas.append(total)
+        passos.append(n)
+    return agente, ambiente, recompensas, passos
 
-    print("Treino concluído!")
-    print(f"Recompensa média por episódio: {recompensa_total / num_episodios:.2f}")
-    print(f"Passos médios por episódio: {passos_totais / num_episodios:.2f}")
-    print(f"Quedas no precipício: {ambiente.quedas_no_precipicio}")
+
+def caminho_sofrego(memoria, max_passos: int = 100) -> list[int]:
+    ambiente = AmbienteCliffWalking()
+    estado = ambiente.reiniciar()
+    caminho = [estado]
+    for _ in range(max_passos):
+        acao = max(ambiente.ACCOES, key=lambda a: memoria.q(estado, a))
+        estado, recompensa, final = ambiente.passo(acao)
+        caminho.append(estado)
+        if final or recompensa == -100.0:
+            break
+    return caminho
+
+
+def executar_teste_cliff_walking() -> None:
+    num_episodios = 750
+    print(
+        "--- A iniciar o treino do agente no Cliff Walking "
+        f"({num_episodios} episodios) ---"
+    )
+    agente, ambiente, recompensas, passos = treinar(QLearning, num_episodios)
+
+    print("Treino concluido!")
+    print(f"Recompensa media por episodio: {sum(recompensas) / num_episodios:.2f}")
+    print(f"Passos medios por episodio: {sum(passos) / num_episodios:.2f}")
+    print(f"Quedas no precipicio: {ambiente.quedas_no_precipicio}")
     imprimir_politica(agente, ambiente)
 
 
 def imprimir_politica(agente: Agente, ambiente: AmbienteCliffWalking) -> None:
-    print("\n=== POLÍTICA APRENDIDA ===")
+    print("\n=== POLITICA APRENDIDA ===")
     for linha in range(ambiente.N_LINHAS):
         simbolos = []
         for coluna in range(ambiente.N_COLUNAS):

@@ -168,22 +168,22 @@ def main():
     rede = RedeNeuronal(forma=forma_rede, phi=phi)
 
     X_treino = normalizar_dados_input(X_treino, funcao_ativacao.name)
-    print(f"Dados de treino normalizados para a função de ativação {funcao_ativacao.name}:")
+    print(f"Dados de treino normalizados para a funcao de ativacao {funcao_ativacao.name}:")
     for i, x in enumerate(X_treino):
         print(f"Amostra {i + 1}: {x}")
 
     Y_treino = normalizar_dados_input(Y_treino, funcao_ativacao.name)
-    print(f"Dados de treino normalizados para a função de ativação {funcao_ativacao.name}:")
+    print(f"Dados de treino normalizados para a funcao de ativacao {funcao_ativacao.name}:")
     for i, x in enumerate(Y_treino):
         print(f"Amostra {i + 1}: {x}")
             
     X_teste = normalizar_dados_input(X_teste, funcao_ativacao.name)
-    print(f"Dados de teste normalizados para a função de ativação {funcao_ativacao.name}:")
+    print(f"Dados de teste normalizados para a funcao de ativacao {funcao_ativacao.name}:")
     for i, x in enumerate(X_teste):
         print(f"Amostra {i + 1}: {x}")         
 
     # 5. Treino da Rede Neuronal
-    print(f"--- Treinando a rede por {n_epocas} épocas (ou até erro < {erro_max}) ---")
+    print(f"--- Treinando a rede por {n_epocas} epocas (ou ate erro < {erro_max}) ---")
     rede.treinar(
         X=X_treino,
         Y=Y_treino,
@@ -192,17 +192,17 @@ def main():
         taxa_aprendizagem=taxa_aprendizagem,
         momento=momento
     )
-    print("Treino concluído.\n")
+    print("Treino concluido.\n")
 
     # 6. Avaliação e Previsão nos Dados de Teste
-    print("--- Avaliação nos Dados de Teste ---")
+    print("--- Avaliacao nos Dados de Teste ---")
     previsoes = rede.prever(X_teste)
 
     for i, (x_amostra, y_pred) in enumerate(zip(X_teste, previsoes)):
         # Arredondamento opcional para classe binária (0 ou 1)
         classe_prevista = [1 if val >= 0.0 else 0 for val in y_pred] if funcao_ativacao == FuncaoAtivacaoEnum.TANH else [1 if val >= 0.5 else 0 for val in y_pred]
         print(f"Amostra {i + 1}: {x_amostra}")
-        print(f"  -> Saída Bruta: {y_pred}")
+        print(f"  -> Saida Bruta: {y_pred}")
         print(f"  -> Classe Prevista: {classe_prevista} - Classe esperada: {Y_teste[i][0]}\n")
 
 

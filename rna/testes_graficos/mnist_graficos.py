@@ -105,7 +105,7 @@ def treinar_e_registar(args) -> Path:
                                               encoding="utf-8")
 
     rede = RedeNeuronal(forma=configuracao["forma"], phi=FuncaoAtivacaoEnum.SIGMOID.value)
-    print(f"{nome}: treino {len(X_treino)}, teste {len(X_teste)}, {args.epochs} épocas")
+    print(f"{nome}: treino {len(X_treino)}, teste {len(X_teste)}, {args.epochs} epocas")
 
     linhas = []
     for epoca in range(1, args.epochs + 1):
@@ -127,8 +127,8 @@ def treinar_e_registar(args) -> Path:
             "duracao_treino_s": round(duracao, 3),
         }
         linhas.append(linha)
-        print(f"  época {epoca}: erro teste {linha['erro_teste']:.4f}, "
-              f"exatidão treino {linha['exatidao_treino']:.1%}, teste {linha['exatidao_teste']:.1%} "
+        print(f"  epoca {epoca}: erro teste {linha['erro_teste']:.4f}, "
+              f"exatidao treino {linha['exatidao_treino']:.1%}, teste {linha['exatidao_teste']:.1%} "
               f"({duracao:.1f} s)")
     escrever_csv(pasta / "epocas.csv", linhas)
 
@@ -158,7 +158,7 @@ def _plt():
         plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3})
         return plt
     except ImportError:
-        print("matplotlib não está instalado (pip install matplotlib): gráficos não gerados.")
+        print("matplotlib nao esta instalado (pip install matplotlib): graficos nao gerados.")
         return None
 
 
@@ -257,11 +257,11 @@ def gerar_comparacao(pastas: list[Path], saida: Path):
         eixo.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
     fig.tight_layout()
     _guardar(plt, fig, saida, "comparacao")
-    print(f"Comparação em: {saida / 'comparacao.png'}")
+    print(f"Comparacao em: {saida / 'comparacao.png'}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--train-size", type=int, default=1000)
     parser.add_argument("--test-size", type=int, default=1000)
     parser.add_argument("--epochs", type=int, default=5)
@@ -269,9 +269,9 @@ def main() -> None:
     parser.add_argument("--momentum", type=float, default=0.5)
     parser.add_argument("--hidden-size", type=int, default=32)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--saida", help="pasta de resultados (por omissão resultados/<nome da execução>, junto deste script)")
+    parser.add_argument("--saida", help="pasta de resultados (por omissao resultados/<nome da execucao>, junto deste script)")
     parser.add_argument("--graficos-de", nargs="+", metavar="PASTA",
-                        help="não treina: refaz os gráficos destas execuções e, se forem várias, compara-as")
+                        help="nao treina: refaz os graficos destas execucoes e, se forem varias, compara-as")
     args = parser.parse_args()
 
     if args.graficos_de:

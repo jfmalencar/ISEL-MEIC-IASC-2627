@@ -6,6 +6,9 @@ from selecao_acao import SeleccaoAccaoEGreedy
 
 
 class QME(QLearning):
+    """Q-Learning com memória de experiência (RA-5 p. 6): cada experiência real é guardada e
+    seguem-se num_sim atualizações com experiências passadas escolhidas ao acaso."""
+
     def __init__(
         self,
         memoria: MemoriaDeAprendizagem,
